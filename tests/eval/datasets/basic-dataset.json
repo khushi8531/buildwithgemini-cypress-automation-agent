@@ -1,0 +1,18 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "cypress_spec_generation",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Fetch Jira story PROJ-101 and Figma node 1:2, then format a Cypress spec for Checkout Feature."}]
+      }
+    },
+    {
+      "eval_case_id": "cypress_pom_generation",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Generate Cypress Page Object Model (POM) class for CheckoutPage using Figma components."}]
+      }
+    }
+  ]
+}

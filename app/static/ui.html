@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cypress E2E Automation Code Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #064e3b 0%, #0f172a 50%, #022c22 100%);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --accent: #10b981;
+      --glow: rgba(16, 185, 129, 0.35);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #34d399, #10b981, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px var(--glow);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(90deg, #059669, #10b981);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px var(--glow);
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(16, 185, 129, 0.5);
+    }
+
+    .result-section {
+      margin-top: 32px;
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10deg); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .btn-download {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-download:hover {
+      background: #0369a1;
+    }
+
+    .output-preview {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #a7f3d0;
+    }
+
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border-left-color: #34d399;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>🌲 Cypress E2E Automation Code Generator</h1>
+      <p>Connect Jira User Stories & Figma UI DOM Nodes to generate Cypress (.cy.js) Test Scripts</p>
+    </div>
+
+    <form id="cypress-form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="jiraKey">Jira Story Key</label>
+          <input type="text" id="jiraKey" class="form-control" placeholder="e.g. PROJ-101">
+        </div>
+        <div class="form-group">
+          <label for="figmaKey">Figma File Key</label>
+          <input type="text" id="figmaKey" class="form-control" placeholder="e.g. aBc123XyZ456">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="figmaNodes">Figma Node IDs</label>
+          <input type="text" id="figmaNodes" class="form-control" placeholder="e.g. 1:2, 3:4">
+        </div>
+        <div class="form-group">
+          <label for="specName">Spec Feature Name</label>
+          <input type="text" id="specName" class="form-control" placeholder="e.g. Checkout Flow">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">⚡ Generate Cypress Test Automation Code</button>
+    </form>
+
+    <div class="loading-spinner" id="spinner">
+      <div class="spinner"></div>
+      <p style="color: #34d399; font-weight: 500;">Analyzing Jira requirements & Figma DOM selectors to construct Cypress spec...</p>
+    </div>
+
+    <div class="result-section" id="resultSection">
+      <div class="result-header">
+        <h3>Generated Cypress Spec (`.cy.js`)</h3>
+        <button class="btn-download" id="downloadBtn">📥 Download .cy.js File</button>
+      </div>
+      <div class="output-preview" id="outputPreview"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('cypress-form');
+    const spinner = document.getElementById('spinner');
+    const resultSection = document.getElementById('resultSection');
+    const outputPreview = document.getElementById('outputPreview');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let generatedCode = '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      spinner.style.display = 'block';
+      resultSection.style.display = 'none';
+
+      const jiraKey = document.getElementById('jiraKey').value.trim();
+      const figmaKey = document.getElementById('figmaKey').value.trim();
+      const figmaNodes = document.getElementById('figmaNodes').value.trim();
+      const specName = document.getElementById('specName').value.trim() || 'Checkout Feature';
+
+      const prompt = `Fetch Jira requirements for ${jiraKey || 'PROJ-101'} and Figma selectors for file ${figmaKey || 'sample'} node ${figmaNodes || '1:2'}, then format Cypress E2E automation script using format_cypress_spec for feature '${specName}'.`;
+
+      try {
+        const response = await fetch('/generate-cypress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jira_key: jiraKey,
+            figma_key: figmaKey,
+            figma_nodes: figmaNodes,
+            spec_name: specName,
+            prompt: prompt
+          })
+        });
+
+        const data = await response.json();
+        spinner.style.display = 'none';
+        resultSection.style.display = 'block';
+
+        generatedCode = data.code || data.result || '// No Cypress code generated.';
+        outputPreview.textContent = generatedCode;
+      } catch (err) {
+        spinner.style.display = 'none';
+        alert('Error generating Cypress code: ' + err.message);
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([generatedCode], { type: 'text/javascript' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', 'checkout_spec.cy.js');
+      a.click();
+    });
+  </script>
+</body>
+</html>
